@@ -5,6 +5,7 @@ import '../models/standing.dart';
 import '../models/team.dart';
 import '../widget/add_team_dialog.dart';
 import '../widget/empty_state.dart';
+import '../widget/fade_slide_in.dart';
 
 class TeamsScreen extends StatelessWidget {
   /// Asks for the admin PIN. Returns true if correct.
@@ -88,39 +89,43 @@ class TeamsScreen extends StatelessWidget {
                     ),
               ),
             ),
-            for (final t in store.teams)
-              Card(
-                elevation: 0,
-                margin: const EdgeInsets.only(bottom: 10),
-                color: scheme.surfaceContainerLowest,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(color: scheme.outlineVariant),
-                ),
-                child: ListTile(
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  onTap: () => _edit(context, t),
-                  leading: _TeamAvatar(team: t),
-                  title: Text(
-                    t.name,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+            for (final (i, t) in store.teams.indexed)
+              FadeSlideIn(
+                key: ValueKey(t.id),
+                index: i,
+                child: Card(
+                  elevation: 0,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  color: scheme.surfaceContainerLowest,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: BorderSide(color: scheme.outlineVariant),
                   ),
-                  subtitle: Text(_record(records[t.id])),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      IconButton(
-                        tooltip: 'Edit',
-                        icon: const Icon(Icons.edit_outlined),
-                        onPressed: () => _edit(context, t),
-                      ),
-                      IconButton(
-                        tooltip: 'Delete',
-                        icon: Icon(Icons.delete_outline, color: scheme.error),
-                        onPressed: () => _delete(context, t),
-                      ),
-                    ],
+                  child: ListTile(
+                    contentPadding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    onTap: () => _edit(context, t),
+                    leading: _TeamAvatar(team: t),
+                    title: Text(
+                      t.name,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: Text(_record(records[t.id])),
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: 'Edit',
+                          icon: const Icon(Icons.edit_outlined),
+                          onPressed: () => _edit(context, t),
+                        ),
+                        IconButton(
+                          tooltip: 'Delete',
+                          icon: Icon(Icons.delete_outline, color: scheme.error),
+                          onPressed: () => _delete(context, t),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

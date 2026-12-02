@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'animated_count.dart';
+
 class ScoreControl extends StatelessWidget {
   final String name;
   final int value;
@@ -21,7 +23,8 @@ class ScoreControl extends StatelessWidget {
           children: [
             Text(name, textAlign: TextAlign.center, maxLines: 2),
             const SizedBox(height: 8),
-            Text('$value', style: Theme.of(context).textTheme.displaySmall),
+            AnimatedCount('$value',
+                style: Theme.of(context).textTheme.displaySmall),
             const SizedBox(height: 8),
             Wrap(
               alignment: WrapAlignment.center,

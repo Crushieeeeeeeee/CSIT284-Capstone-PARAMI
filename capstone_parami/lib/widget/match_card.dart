@@ -1,10 +1,8 @@
+
 import 'package:flutter/material.dart';
 
-import '../models/format.dart';
 import '../models/game_match.dart';
 import '../models/team.dart';
-import 'status_badge.dart';
-import 'team_label.dart';
 
 class MatchCard extends StatelessWidget {
   final GameMatch match;
@@ -18,58 +16,96 @@ class MatchCard extends StatelessWidget {
     required this.teamB,
   });
 
+  String get _statusText {
+    return switch (match.status) {
+      MatchStatus.upcoming => 'UPCOMING',
+      MatchStatus.live => 'LIVE',
+      MatchStatus.finalResult => 'FINISHED',
+    };
+  }
+
+  Color _teamColor(Team? team) {
+    if (team == null) return Colors.blueGrey;
+    return Color(team.color);
+  }
+
+  Widget _buildTeam(
+    String name,
+    int score,
+    Color color,
+  ) {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            width: 55,
+            height: 55,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Icon(
+              Icons.shield_rounded,
+              color: color,
+              size: 32,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            name,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 14,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '$score',
+            style: TextStyle(
+              fontSize: 30,
+              fontWeight: FontWeight.bold,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final text = Theme.of(context).textTheme;
 
     final isLive = match.status == MatchStatus.live;
-    final isFinal = match.status == MatchStatus.finalResult;
-    final showScore = match.status != MatchStatus.upcoming;
-    final aWins = isFinal && match.scoreA > match.scoreB;
-    final bWins = isFinal && match.scoreB > match.scoreA;
 
-    TextStyle? scoreStyle(bool dim) => text.displaySmall?.copyWith(
-          fontWeight: FontWeight.w800,
-          color: dim
-              ? scheme.outline
-              : (isLive ? scheme.primary : scheme.onSurface),
-        );
+    final statusColor = isLive
+        ? Colors.red
+        : match.status == MatchStatus.finalResult
+            ? Colors.green
+            : scheme.primary;
 
-    final Widget center = showScore
-        ? Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('${match.scoreA}', style: scoreStyle(bWins)),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                child: Text('-',
-                    style: text.headlineSmall?.copyWith(color: scheme.outline)),
-              ),
-              Text('${match.scoreB}', style: scoreStyle(aWins)),
-            ],
-          )
-        : Text(
-            'VS',
-            style: text.titleLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: scheme.outline,
-            ),
-          );
+    final time = TimeOfDay.fromDateTime(
+      match.startTime,
+    ).format(context);
 
     return Card(
-      elevation: 0,
-      margin: const EdgeInsets.only(bottom: 12),
-      color: scheme.surfaceContainerLowest,
+      elevation: 2,
+      color: scheme.surface,
+      margin: const EdgeInsets.symmetric(
+        horizontal: 2,
+        vertical: 7,
+      ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: BorderSide(
-          color: isLive ? scheme.primary : scheme.outlineVariant,
-          width: isLive ? 2 : 1,
+          color: scheme.outlineVariant.withValues(alpha: 0.4),
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 18),
+        padding: const EdgeInsets.all(18),
         child: Column(
           children: [
             Row(
@@ -77,28 +113,102 @@ class MatchCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(Icons.schedule, size: 16, color: scheme.outline),
-                    const SizedBox(width: 6),
+                    Icon(
+                      Icons.sports_basketball_rounded,
+                      size: 17,
+                      color: scheme.primary,
+                    ),
+                    const SizedBox(width: 7),
                     Text(
-                      formatTime(match.startTime),
-                      style: text.labelLarge
-                          ?.copyWith(color: scheme.onSurfaceVariant),
+                      'INTRAMURALS',
+                      style: TextStyle(
+                        fontSize: 11,
+                        letterSpacing: 1,
+                        fontWeight: FontWeight.bold,
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
-                StatusBadge(status: match.status),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 11,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: statusColor.withValues(alpha: 0.13),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: Text(
+                    _statusText,
+                    style: TextStyle(
+                      color: statusColor,
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const SizedBox(height: 16),
+
+            const SizedBox(height: 22),
+
             Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(child: TeamLabel(team: teamA, dimmed: bWins)),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: center,
+                _buildTeam(
+                  teamA?.name ?? 'Unknown Team',
+                  match.scoreA,
+                  _teamColor(teamA),
                 ),
-                Expanded(child: TeamLabel(team: teamB, dimmed: aWins)),
+
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                  ),
+                  child: Text(
+                    'VS',
+                    style: TextStyle(
+                      color: scheme.onSurfaceVariant,
+                      fontWeight: FontWeight.bold,
+                      fontSize: 14,
+                    ),
+                  ),
+                ),
+
+                _buildTeam(
+                  teamB?.name ?? 'Unknown Team',
+                  match.scoreB,
+                  _teamColor(teamB),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 18),
+
+            Divider(
+              color: scheme.outlineVariant.withValues(alpha: 0.5),
+              height: 1,
+            ),
+
+            const SizedBox(height: 13),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.access_time_rounded,
+                  size: 16,
+                  color: scheme.primary,
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  time,
+                  style: TextStyle(
+                    color: scheme.onSurfaceVariant,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
           ],

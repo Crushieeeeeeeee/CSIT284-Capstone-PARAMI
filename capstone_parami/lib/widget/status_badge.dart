@@ -17,7 +17,10 @@ class StatusBadge extends StatelessWidget {
         (scheme.secondaryContainer, scheme.onSecondaryContainer),
     };
 
-    return Container(
+    // Colour + size glide smoothly when the status changes.
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration:
           BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
@@ -25,11 +28,7 @@ class StatusBadge extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (status == MatchStatus.live) ...[
-            Container(
-              width: 7,
-              height: 7,
-              decoration: BoxDecoration(color: fg, shape: BoxShape.circle),
-            ),
+            _PulsingDot(color: fg),
             const SizedBox(width: 6),
           ],
           Text(
@@ -42,6 +41,46 @@ class StatusBadge extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PulsingDot extends StatefulWidget {
+  final Color color;
+  const _PulsingDot({required this.color});
+
+  @override
+  State<_PulsingDot> createState() => _PulsingDotState();
+}
+
+class _PulsingDotState extends State<_PulsingDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FadeTransition(
+      opacity: Tween<double>(begin: 0.25, end: 1).animate(
+        CurvedAnimation(parent: _c, curve: Curves.easeInOut),
+      ),
+      child: ScaleTransition(
+        scale: Tween<double>(begin: 0.8, end: 1.15).animate(_c),
+        child: Container(
+          width: 7,
+          height: 7,
+          decoration:
+              BoxDecoration(color: widget.color, shape: BoxShape.circle),
+        ),
       ),
     );
   }

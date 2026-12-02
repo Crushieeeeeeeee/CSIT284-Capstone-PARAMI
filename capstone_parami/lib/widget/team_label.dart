@@ -16,7 +16,8 @@ class TeamLabel extends StatelessWidget {
         : Colors.black87;
     final name = team?.name ?? '?';
 
-    return Opacity(
+    return AnimatedOpacity(
+      duration: const Duration(milliseconds: 300),
       opacity: dimmed ? 0.55 : 1,
       child: Column(
         children: [

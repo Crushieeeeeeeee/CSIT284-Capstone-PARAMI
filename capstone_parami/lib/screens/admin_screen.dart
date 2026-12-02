@@ -148,16 +148,34 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              if (selected == null)
-                const Center(
-                    child: Text(
-                        'Pick a match to edit its score, or tap + to add one.'))
-              else
-                _Editor(
-                  key: ValueKey(selected.id),
-                  match: selected,
-                  onDelete: () => _deleteMatch(selected!),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topCenter,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  transitionBuilder: (child, anim) => FadeTransition(
+                    opacity: anim,
+                    child: SlideTransition(
+                      position: Tween<Offset>(
+                        begin: const Offset(0, 0.05),
+                        end: Offset.zero,
+                      ).animate(anim),
+                      child: child,
+                    ),
+                  ),
+                  child: selected == null
+                      ? const Center(
+                          key: ValueKey('none'),
+                          child: Text(
+                              'Pick a match to edit its score, or tap + to add one.'))
+                      : _Editor(
+                          key: ValueKey(selected.id),
+                          match: selected,
+                          onDelete: () => _deleteMatch(selected!),
+                        ),
                 ),
+              ),
               const SizedBox(height: 32),
               Text('Teams', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
